@@ -1,0 +1,235 @@
+﻿<!doctype html>
+<!--
+  Код интерактивных заданий для HTML-презентации.
+  Внутри — разметка, стили и скрипт трёх заданий.
+  Файл можно открыть в браузере как готовую страницу или перенести его <style>, <body> и <script> в свой HTML-шаблон.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Газетный заголовок · задания</title>
+<style>
+:root{--bg:#ffffff;--surface:#f6f7f8;--ink:#272b2f;--muted:#5f666d;--line:#e4e6e8;--accent:#466785;--green:#355a45;--red:#7e3328}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,system-ui,'Segoe UI',Arial,sans-serif;line-height:1.5}
+header{padding:26px 40px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:24px;font-weight:600;flex:1;min-width:260px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:18px}
+nav button{font:inherit;font-size:16px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+section{display:none}
+section.is-active{display:block}
+h2{font-size:30px;font-weight:600;margin:0 0 6px}
+.hint{color:var(--muted);margin:0 0 20px;font-size:17px}
+.status{min-height:26px;margin:14px 0;font-size:16px;color:var(--muted)}
+.status.ok{color:var(--green)}
+.status.bad{color:var(--red)}
+#t1 button#matchReset{font:inherit;font-size:16px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--accent);cursor:pointer}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.col{display:flex;flex-direction:column;gap:10px}
+.pill{font:inherit;font-size:18px;text-align:left;padding:12px 16px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);color:var(--ink);cursor:pointer}
+.pill .num{display:inline-block;width:34px;font-weight:600;color:var(--accent)}
+.pill.sel{outline:2px solid var(--accent)}
+.pill.ok{border-color:#8fb5a0;border-left-color:var(--green);background:#e8f2ec;color:#243f31;cursor:default}
+.pill.bad{border-color:#d2a097;border-left-color:var(--red);background:#f8e8e5;color:#6f2a20}
+.pill.bad .num{color:var(--red)}
+.translate{display:flex;flex-direction:column;gap:10px}
+.item{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:var(--surface);padding:12px 16px}
+.item .num{font-weight:600;color:var(--accent);margin-right:10px}
+.item .ru{font-size:18px}
+.item button.toggle{font:inherit;font-size:15px;margin-top:8px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--accent);cursor:pointer}
+.item.revealed{border-left-color:var(--green);background:#eef4ef}
+.item.revealed .toggle{color:var(--green);border-color:#b9cfc1}
+.answer{font-size:18px;color:var(--green);margin-top:8px}
+.alt{font-size:15px;color:var(--muted);margin-top:4px}
+@media (max-width:760px){.match{grid-template-columns:1fr}header{padding:20px 20px 0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Газетный заголовок · задания</h1>
+  <nav aria-label="Задания">
+    <button type="button" data-tab="t1" aria-current="true">1. Сопоставить</button>
+    <button type="button" data-tab="t2" aria-current="false">2. EN → RU</button>
+    <button type="button" data-tab="t3" aria-current="false">3. RU → EN</button>
+  </nav>
+</header>
+<main>
+  <section id="t1" class="is-active">
+    <h2>Задание 1. Сопоставьте заголовок и перевод</h2>
+    <p class="hint">Нажмите на английский заголовок, затем на русский перевод. Верная пара станет зелёной, неверная — красной и сбросится.</p>
+    <div class="match">
+      <div class="col" id="enCol"></div>
+      <div class="col" id="ruCol"></div>
+    </div>
+    <div class="status" id="matchStatus" aria-live="polite"></div>
+    <button type="button" id="matchReset">Начать заново</button>
+  </section>
+
+  <section id="t2">
+    <h2>Задание 2. Переведите с английского на русский</h2>
+    <p class="hint">Сначала переведите сами, затем нажмите кнопку рядом с заголовком, чтобы проверить себя.</p>
+    <div class="translate" id="enList"></div>
+  </section>
+
+  <section id="t3">
+    <h2>Задание 3. Переведите с русского на английский</h2>
+    <p class="hint">Сначала переведите сами, затем нажмите кнопку рядом с заголовком, чтобы проверить себя.</p>
+    <div class="translate" id="ruList"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var pairs = [
+    {en:'Police Hunt Killer', ru:'Полиция ищет убийцу'},
+    {en:'Man Killed in Crash', ru:'В аварии погиб мужчина'},
+    {en:'Price Rise Shock', ru:'Рост цен шокировал'},
+    {en:'Health Chief Quits', ru:'Глава минздрава ушёл в отставку'},
+    {en:'Storm Hits Coast', ru:'Ураган обрушился на побережье'},
+    {en:'New Rules to Curb Spending', ru:'Новые правила ограничат расходы'}
+  ];
+  var enList = [
+    {en:'Police Hunt Killer', ru:'Полиция ищет убийцу'},
+    {en:'Talks Collapse', ru:'Переговоры провалились'},
+    {en:'Bank Axes 500 Jobs', ru:'Банк сокращает 500 рабочих мест'},
+    {en:'Fire Horror: 10 Die', ru:'Пожар: десять погибших', alt:'При пожаре погибли десять человек'},
+    {en:'Price Rise Shock', ru:'Рост цен шокировал', alt:'Шок: цены выросли'},
+    {en:'Health Chief Quits', ru:'Глава минздрава ушёл в отставку'},
+    {en:'Storm Hits Coast', ru:'Ураган обрушился на побережье'},
+    {en:'Supermarket Row over Pricing', ru:'Скандал вокруг цен в супермаркетах'},
+    {en:'PM Backs Plan', ru:'Премьер поддержал план'},
+    {en:'New Rules to Curb Spending', ru:'Новые правила ограничат расходы'}
+  ];
+  var ruList = [
+    {ru:'Премьер-министр посетит Францию', en:'PM to Visit France'},
+    {ru:'В Москве открылась новая станция метро', en:'New Metro Station Opens in Moscow'},
+    {ru:'Цены на бензин снова выросли', en:'Petrol Prices Up Again'},
+    {ru:'Сборная России победила Швецию', en:'Russia Beat Sweden'},
+    {ru:'Переговоры зашли в тупик', en:'Talks Deadlock', alt:'Talks in Deadlock'},
+    {ru:'Пожар уничтожил склад', en:'Fire Razes Warehouse'},
+    {ru:'Учёные нашли способ лечить рак', en:'Scientists Find New Cancer Treatment'},
+    {ru:'Госдума приняла закон', en:'Russian MPs Back New Law', alt:'MPs Pass Bill'},
+    {ru:'Медведев: мы продолжим реформы', en:'Medvedev: We Will Continue Reforms'},
+    {ru:'Как спасти планету?', en:'How to Save the Planet?'}
+  ];
+  var letters = ['А','Б','В','Г','Д','Е'];
+  var enCol = document.getElementById('enCol');
+  var ruCol = document.getElementById('ruCol');
+  var matchStatus = document.getElementById('matchStatus');
+  var selected = null;
+  var matched = 0;
+  var ruOrder = [1, 3, 5, 0, 4, 2];
+  function makePill(text, cls, idx, key, letter){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill ' + cls;
+    b.dataset.idx = idx;
+    b.innerHTML = '<span class="num">' + letter + '</span>' + text;
+    return b;
+  }
+  function renderMatch(){
+    enCol.innerHTML = '';
+    ruCol.innerHTML = '';
+    selected = null;
+    matched = 0;
+    pairs.forEach(function(p, i){
+      var b = makePill(p.en, 'en', i, i, String(i+1));
+      b.addEventListener('click', function(){ pickEn(b); });
+      enCol.appendChild(b);
+    });
+    ruOrder.forEach(function(orig, pos){
+      var b = makePill(pairs[orig].ru, 'ru', orig, orig, letters[pos]);
+      b.addEventListener('click', function(){ pickRu(b); });
+      ruCol.appendChild(b);
+    });
+    matchStatus.textContent = 'Выберите английский заголовок.';
+    matchStatus.className = 'status';
+  }
+  function pickEn(btn){
+    if(btn.classList.contains('ok')) return;
+    selected = btn;
+    enCol.querySelectorAll('.pill').forEach(function(p){ p.classList.remove('sel'); });
+    btn.classList.add('sel');
+    matchStatus.textContent = 'Теперь выберите русский перевод.';
+    matchStatus.className = 'status';
+  }
+  function pickRu(btn){
+    if(btn.classList.contains('ok') || !selected) return;
+    var a = Number(selected.dataset.idx);
+    var b = Number(btn.dataset.idx);
+    if(btn.dataset.pending) { delete btn.dataset.pending; }
+    if(a === b){
+      selected.classList.remove('sel');
+      selected.classList.add('ok');
+      btn.classList.add('ok');
+      selected = null;
+      matched++;
+      matchStatus.textContent = 'Верно! Осталось пар: ' + (6 - matched);
+      matchStatus.className = 'status ok';
+      if(matched === 6){
+        matchStatus.textContent = 'Готово! Все шесть пар найдены.';
+      }
+    } else {
+      var wrong = selected;
+      wrong.classList.remove('sel');
+      wrong.classList.add('bad');
+      btn.classList.add('bad');
+      selected = null;
+      matchStatus.textContent = 'Неверно. Попробуйте ещё раз.';
+      matchStatus.className = 'status bad';
+      window.setTimeout(function(){
+        wrong.classList.remove('bad');
+        btn.classList.remove('bad');
+      }, 900);
+    }
+  }
+  document.getElementById('matchReset').addEventListener('click', renderMatch);
+  renderMatch();
+
+  function renderTranslate(list, host, isEn){
+    host.innerHTML = '';
+    list.forEach(function(item, i){
+      var card = document.createElement('div');
+      card.className = 'item';
+      var q = document.createElement('div');
+      q.innerHTML = '<span class="num">' + (i+1) + '.</span><span class="' + (isEn ? 'en' : 'ru') + '">' + (isEn ? item.en : item.ru) + '</span>';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toggle';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = 'Показать перевод';
+      var ans = document.createElement('div');
+      ans.className = 'answer';
+      ans.hidden = true;
+      ans.innerHTML = (isEn ? item.ru : item.en) + (item.alt ? '<div class="alt">или: ' + item.alt + '</div>' : '');
+      btn.addEventListener('click', function(){
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        ans.hidden = open;
+        card.classList.toggle('revealed', !open);
+        btn.textContent = open ? 'Показать перевод' : 'Скрыть перевод';
+      });
+      card.appendChild(q);
+      card.appendChild(btn);
+      card.appendChild(ans);
+      host.appendChild(card);
+    });
+  }
+  renderTranslate(enList, document.getElementById('enList'), true);
+  renderTranslate(ruList, document.getElementById('ruList'), false);
+
+  var tabs = document.querySelectorAll('nav button');
+  var sections = document.querySelectorAll('main section');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){ t.setAttribute('aria-current', 'false'); });
+      tab.setAttribute('aria-current', 'true');
+      sections.forEach(function(s){ s.classList.toggle('is-active', s.id === tab.dataset.tab); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
